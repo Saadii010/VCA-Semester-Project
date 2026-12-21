@@ -83,11 +83,11 @@ def contrast_token_maps(model, x):
     return maps
 
 
-def pick_images(y_true, pred_a, pred_b, per_group, seed):
+def pick_images(y_true, pred_a, pred_b, per_group, seed, names=("first", "second")):
     rng = np.random.default_rng(seed)
     ok_a, ok_b = pred_a == y_true, pred_b == y_true
-    groups = [("both correct", ok_a & ok_b), ("only first correct", ok_a & ~ok_b),
-              ("only second correct", ~ok_a & ok_b)]
+    groups = [("both correct", ok_a & ok_b), (f"only {names[0]} correct", ok_a & ~ok_b),
+              (f"only {names[1]} correct", ~ok_a & ok_b)]
     picked = []
     for label, mask in groups:
         idx = np.flatnonzero(mask)
@@ -110,10 +110,11 @@ def main():
     images = torch.from_numpy(np.asarray(test.data)).permute(0, 3, 1, 2)  # uint8 N,3,32,32
 
     (ma, ta, pa, y_true), (mb, tb, pb, _) = [load_run(r, device) for r in args.runs]
-    picked = pick_images(y_true, pa, pb, args.per_group, args.seed)
+    names = tuple("VCA" if "vca" in r else "DeiT-Tiny" for r in args.runs)
+    picked = pick_images(y_true, pa, pb, args.per_group, args.seed, names)
     vca_model = mb if tb == "vca" else (ma if ta == "vca" else None)
 
-    cols = ["Input", f"Grad-CAM: {args.runs[0]}", f"Grad-CAM: {args.runs[1]}"]
+    cols = ["Input", f"Grad-CAM: {names[0]}", f"Grad-CAM: {names[1]}"]
     if vca_model is not None:
         cols += ["VCA positive tokens", "VCA contrast (pos - neg)"]
     fig, axes = plt.subplots(len(picked), len(cols), figsize=(2.6 * len(cols), 2.8 * len(picked)))
@@ -144,7 +145,7 @@ def main():
         axes[r, 2].set_xlabel(f"pred: {classes[pb[i]]}", fontsize=8,
                               color="green" if pb[i] == y_true[i] else "red")
 
-    fig.suptitle(f"CIFAR-100 test images: {args.runs[0]} vs {args.runs[1]}", fontsize=12)
+    fig.suptitle(f"CIFAR-100 test images: {args.runs[0]} vs {args.runs[1]} (DeiT-Tiny vs VCA)", fontsize=12)
     fig.tight_layout(rect=(0, 0, 1, 0.985))
     out = ROOT / "results/figures" / f"gradcam_{args.runs[0]}_vs_{args.runs[1]}.png"
     fig.savefig(out, dpi=150)

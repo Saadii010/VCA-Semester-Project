@@ -1,0 +1,21 @@
+{
+  "name": "vca_ft_t25",
+  "model": {
+    "type": "vca",
+    "pretrained": true,
+    "vct_num": 25,
+    "drop_path": 0.1
+  },
+  "params_M": 5.69,
+  "best_epoch": 19,
+  "best_val_top1": 75.64,
+  "test_top1": 76.42,
+  "test_top5": 95.26,
+  "test_macro_precision": 76.51,
+  "test_macro_recall": 76.42,
+  "test_macro_f1": 76.33,
+  "mean_epoch_min": 2.25,
+  "peak_train_mem_gb": 3.79,
+  "epochs": 20,
+  "smoke": false
+}

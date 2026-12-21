@@ -93,15 +93,41 @@ def measure(model, device, img_size, batch, train, warmup, iters):
     return sec, mem
 
 
+BATCH_NOTE = 32
+
+
+def mark_spill(row, gpu_gb):
+    """Windows can silently spill GPU memory into system RAM: such runs report more memory than the
+    GPU has and take seconds per step. They did not really fit, so record them like out-of-memory."""
+    for mode, tkey in (("infer", "infer_img_per_s"), ("train", "train_step_ms")):
+        mem = row.get(f"{mode}_mem_gb")
+        if isinstance(mem, (int, float)) and mem > gpu_gb:
+            row[tkey], row[f"{mode}_mem_gb"] = "", f"exceeds {gpu_gb:.0f} GB"
+    return row
+
+
+def read_csv(path):
+    rows = []
+    for r in csv.DictReader(open(path)):
+        for k, v in r.items():
+            try:
+                r[k] = int(v) if k in ("img_size", "patches") else float(v)
+            except ValueError:
+                pass
+        rows.append(r)
+    return rows
+
+
 def plot(rows, out_path):
     fig, axes = plt.subplots(1, 4, figsize=(20, 4.4))
     panels = [("infer_img_per_s", "Inference throughput (images/s)"),
               ("infer_mem_gb", "Inference peak memory (GB)"),
               ("train_step_ms", "Training step time (ms / batch)"),
               ("gflops", "GFLOPs per image")]
-    styles = {"DeiT-Tiny (fused attention)": ("#1f77b4", "--"),
-              "DeiT-Tiny (standard attention)": ("#1f77b4", "-"),
-              "VCA-DeiT-Tiny": ("#d62728", "-")}
+    # same colours as make_figures.py: DeiT-Tiny blue, VCA orange
+    styles = {"DeiT-Tiny (fused attention)": ("#257de0", "--"),
+              "DeiT-Tiny (standard attention)": ("#257de0", "-"),
+              "VCA-DeiT-Tiny": ("#f47230", "-")}
     for ax, (key, title) in zip(axes, panels):
         for v in VARIANTS:
             pts = [(r["img_size"], r[key]) for r in rows
@@ -109,13 +135,15 @@ def plot(rows, out_path):
             if not pts:
                 continue
             color, ls = styles[v]
-            ax.plot(*zip(*pts), marker="o", color=color, linestyle=ls, label=v)
+            ax.plot(*zip(*pts), marker="o", markersize=6, linewidth=2, color=color, linestyle=ls, label=v)
         ax.set_title(title, fontsize=11)
         ax.set_xlabel("Input resolution (px)")
         ax.set_xticks(sorted({r["img_size"] for r in rows}))
         ax.grid(alpha=0.3)
-    axes[0].legend(fontsize=8)
-    fig.tight_layout()
+    axes[0].legend(fontsize=8, frameon=False)
+    fig.text(0.5, 0.01, f"Batch {BATCH_NOTE}, bf16, RTX 4060 Laptop GPU (8 GB). A missing point = the run "
+             "does not fit in 8 GB of GPU memory.", ha="center", fontsize=9, color="#666666")
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.savefig(out_path, dpi=150)
 
 
@@ -126,7 +154,14 @@ def main():
     ap.add_argument("--warmup", type=int, default=10)
     ap.add_argument("--iters", type=int, default=30)
     ap.add_argument("--smoke", action="store_true", help="CPU, 224 px, batch 2, 1 iteration: checks the script runs")
+    ap.add_argument("--replot", action="store_true", help="redraw the figure from results/benchmark.csv (no GPU)")
+    ap.add_argument("--gpu-gb", type=float, default=8.0, help="physical GPU memory, for --replot")
     args = ap.parse_args()
+
+    if args.replot:
+        rows = [mark_spill(r, args.gpu_gb) for r in read_csv(ROOT / "results/benchmark.csv")]
+        write_outputs(rows)
+        return
 
     if args.smoke:
         device, args.sizes, args.batch, args.warmup, args.iters = torch.device("cpu"), [224], 2, 1, 1
@@ -162,6 +197,8 @@ def main():
                     row.update({f"{mode}_img_per_s" if mode == "infer" else "train_step_ms": "",
                                 f"{mode}_mem_gb": "OOM"})
                     torch.cuda.empty_cache()
+            if device.type == "cuda":
+                mark_spill(row, torch.cuda.get_device_properties(0).total_memory / 1024 ** 3)
             rows.append(row)
             print(f"{size}px ({patches} patches) | {v:32s} | {row['gflops']:6.2f} GFLOPs | "
                   f"infer {row.get('infer_img_per_s', '')} img/s, {row.get('infer_mem_gb', '')} GB | "
@@ -170,6 +207,10 @@ def main():
     if args.smoke:
         print("Smoke run finished (timings on CPU are not meaningful; nothing saved).")
         return
+    write_outputs(rows)
+
+
+def write_outputs(rows):
     fields = ["variant", "img_size", "patches", "params_M", "gflops", "infer_img_per_s", "infer_mem_gb",
               "train_step_ms", "train_mem_gb"]
     with open(ROOT / "results/benchmark.csv", "w", newline="") as f:

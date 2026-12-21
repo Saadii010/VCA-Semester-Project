@@ -1,0 +1,13 @@
+variant,img_size,patches,params_M,gflops,infer_img_per_s,infer_mem_gb,train_step_ms,train_mem_gb
+DeiT-Tiny (fused attention),224,196,5.544,1.258,1618.5,0.093,53.4,0.635
+DeiT-Tiny (standard attention),224,196,5.544,1.258,1238.7,0.122,59.9,0.883
+VCA-DeiT-Tiny,224,196,5.8,1.24,843.8,0.124,84.6,1.143
+DeiT-Tiny (fused attention),384,576,5.617,4.696,655.4,0.222,103.6,1.69
+DeiT-Tiny (standard attention),384,576,5.617,4.696,382.1,0.464,189.4,3.979
+VCA-DeiT-Tiny,384,576,5.873,3.631,418.0,0.276,264.6,3.003
+DeiT-Tiny (fused attention),512,1024,5.703,10.458,416.8,0.363,203.0,2.871
+DeiT-Tiny (standard attention),512,1024,5.703,10.458,176.0,1.197,,exceeds 8 GB
+VCA-DeiT-Tiny,512,1024,5.959,6.45,257.1,0.455,338.7,5.132
+DeiT-Tiny (fused attention),768,2304,5.948,37.113,195.4,0.77,650.4,6.374
+DeiT-Tiny (standard attention),768,2304,5.948,37.113,41.8,5.274,,OOM
+VCA-DeiT-Tiny,768,2304,6.205,14.506,121.9,0.965,,exceeds 8 GB

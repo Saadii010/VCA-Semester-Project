@@ -1,0 +1,21 @@
+{
+  "name": "vca_scratch",
+  "model": {
+    "type": "vca",
+    "pretrained": false,
+    "vct_num": 49,
+    "drop_path": 0.1
+  },
+  "params_M": 5.8,
+  "best_epoch": 49,
+  "best_val_top1": 62.32,
+  "test_top1": 63.3,
+  "test_top5": 87.96,
+  "test_macro_precision": 63.14,
+  "test_macro_recall": 63.3,
+  "test_macro_f1": 62.84,
+  "mean_epoch_min": 2.43,
+  "peak_train_mem_gb": 4.37,
+  "epochs": 50,
+  "smoke": false
+}

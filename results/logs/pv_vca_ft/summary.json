@@ -1,0 +1,21 @@
+{
+  "name": "pv_vca_ft",
+  "model": {
+    "type": "vca",
+    "pretrained": true,
+    "vct_num": 49,
+    "drop_path": 0.1
+  },
+  "params_M": 5.784,
+  "best_epoch": 9,
+  "best_val_top1": 98.89,
+  "test_top1": 98.82,
+  "test_top5": 100.0,
+  "test_macro_precision": 98.57,
+  "test_macro_recall": 98.19,
+  "test_macro_f1": 98.33,
+  "mean_epoch_min": 0.85,
+  "peak_train_mem_gb": 4.2,
+  "epochs": 10,
+  "smoke": false
+}

@@ -216,7 +216,7 @@ def fig_ablation(summ):
     ax.set_ylim(max(0, lo - 10), 100)
     ax.set_xlabel("Contrast tokens per stream (n)")
     ax.set_ylabel("Test top-1 accuracy (%)")
-    ax.set_title("Ablation: number of contrast tokens (CIFAR-100, fine-tuned)")
+    ax.set_title("Ablation: contrast tokens\n(CIFAR-100, fine-tuned)")
     ax.grid(axis="x", visible=False)
     fig.tight_layout()
     return save(fig, "ablation_tokens.png")
@@ -244,8 +244,8 @@ def fig_confusion(summ):
         ax.grid(False)
         m = "vca" if "vca" in run else "baseline"
         ax.set_title(f"{MODEL[m][0]}: test top-1 {summ[run]['test_top1']:.2f}%")
-    fig.suptitle("PlantVillage test set, counts (colour = % of the true class)", color=INK2, fontsize=9, y=0.01)
-    fig.tight_layout(rect=(0, 0.02, 1, 1))
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.text(0.5, 0.012, "PlantVillage test set, counts (colour = % of the true class)", ha="center", color=INK2, fontsize=9)
     return save(fig, "confusion_plantvillage.png")
 
 
