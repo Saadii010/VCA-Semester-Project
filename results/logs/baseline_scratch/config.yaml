@@ -1,0 +1,25 @@
+name: baseline_scratch
+description: DeiT-Tiny trained from scratch
+model:
+  type: baseline
+  pretrained: false
+  drop_path: 0.1
+data:
+  img_size: 224
+  val_size: 5000
+  randaugment: true
+train:
+  epochs: 50
+  batch_size: 128
+  eval_batch_size: 256
+  lr: 0.0005
+  min_lr: 1.0e-06
+  weight_decay: 0.05
+  warmup_epochs: 5
+  label_smoothing: 0.1
+  mixup: 0.8
+  cutmix: 1.0
+  mix_prob: 1.0
+  grad_clip: 1.0
+  amp_dtype: bf16
+  seed: 42

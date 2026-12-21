@@ -1,0 +1,10 @@
+# Install PyTorch with CUDA first:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+timm
+pyyaml
+tqdm
+matplotlib
+scikit-learn
+tensorboard
+grad-cam
+fvcore

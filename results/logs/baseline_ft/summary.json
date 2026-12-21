@@ -1,0 +1,20 @@
+{
+  "name": "baseline_ft",
+  "model": {
+    "type": "baseline",
+    "pretrained": true,
+    "drop_path": 0.1
+  },
+  "params_M": 5.544,
+  "best_epoch": 20,
+  "best_val_top1": 85.2,
+  "test_top1": 85.41,
+  "test_top5": 97.9,
+  "test_macro_precision": 85.46,
+  "test_macro_recall": 85.41,
+  "test_macro_f1": 85.38,
+  "mean_epoch_min": 0.79,
+  "peak_train_mem_gb": 2.41,
+  "epochs": 20,
+  "smoke": false
+}

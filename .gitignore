@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+data/*
+!data/.gitkeep
+results/checkpoints/*
+!results/checkpoints/.gitkeep
+# Run logs are committed (small: config, per-epoch CSV, summary, test predictions);
+# console dumps and TensorBoard event files are not.
+results/logs/*_console.txt
+results/logs/*/events.out.tfevents.*
+*.pth
+*.pt
