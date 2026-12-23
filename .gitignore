@@ -11,3 +11,6 @@ results/logs/*_console.txt
 results/logs/*/events.out.tfevents.*
 *.pth
 *.pt
+
+# Local editor settings
+.claude/

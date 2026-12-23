@@ -8,3 +8,4 @@ scikit-learn
 tensorboard
 grad-cam
 fvcore
+gradio

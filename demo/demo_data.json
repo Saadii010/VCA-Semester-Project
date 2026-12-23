@@ -1,0 +1,95 @@
+{
+  "classes": [
+    "Corn: Cercospora leaf spot Gray leaf spot",
+    "Corn: Common rust",
+    "Corn: healthy",
+    "Corn: Northern Leaf Blight",
+    "Potato: Early blight",
+    "Potato: healthy",
+    "Potato: Late blight",
+    "Tomato: Bacterial spot",
+    "Tomato: Early blight",
+    "Tomato: healthy",
+    "Tomato: Late blight",
+    "Tomato: Leaf Mold",
+    "Tomato: Septoria leaf spot",
+    "Tomato: Spider mites Two-spotted spider mite",
+    "Tomato: Target Spot",
+    "Tomato: Tomato mosaic virus",
+    "Tomato: Tomato Yellow Leaf Curl Virus"
+  ],
+  "examples": [
+    {
+      "file": "leaf_0.png",
+      "true": "Tomato: Late blight",
+      "note": "both models correct",
+      "pred": [
+        "Tomato: Late blight",
+        "Tomato: Late blight"
+      ]
+    },
+    {
+      "file": "leaf_1.png",
+      "true": "Tomato: healthy",
+      "note": "both models correct",
+      "pred": [
+        "Tomato: healthy",
+        "Tomato: healthy"
+      ]
+    },
+    {
+      "file": "leaf_2.png",
+      "true": "Potato: Early blight",
+      "note": "both models correct",
+      "pred": [
+        "Potato: Early blight",
+        "Potato: Early blight"
+      ]
+    },
+    {
+      "file": "leaf_3.png",
+      "true": "Corn: Common rust",
+      "note": "both models correct",
+      "pred": [
+        "Corn: Common rust",
+        "Corn: Common rust"
+      ]
+    },
+    {
+      "file": "leaf_4.png",
+      "true": "Corn: Cercospora leaf spot Gray leaf spot",
+      "note": "only DeiT-Tiny correct",
+      "pred": [
+        "Corn: Cercospora leaf spot Gray leaf spot",
+        "Corn: Northern Leaf Blight"
+      ]
+    },
+    {
+      "file": "leaf_5.png",
+      "true": "Corn: Cercospora leaf spot Gray leaf spot",
+      "note": "only DeiT-Tiny correct",
+      "pred": [
+        "Corn: Cercospora leaf spot Gray leaf spot",
+        "Corn: Northern Leaf Blight"
+      ]
+    },
+    {
+      "file": "leaf_6.png",
+      "true": "Corn: Common rust",
+      "note": "only VCA correct",
+      "pred": [
+        "Corn: Cercospora leaf spot Gray leaf spot",
+        "Corn: Common rust"
+      ]
+    },
+    {
+      "file": "leaf_7.png",
+      "true": "Corn: Northern Leaf Blight",
+      "note": "only VCA correct",
+      "pred": [
+        "Corn: Cercospora leaf spot Gray leaf spot",
+        "Corn: Northern Leaf Blight"
+      ]
+    }
+  ]
+}

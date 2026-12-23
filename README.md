@@ -92,6 +92,18 @@ Each run resumes automatically from its last checkpoint if interrupted. Add `--s
 Results per run: `results/logs/<name>/summary.json` (test accuracy, macro F1, time, memory),
 `log.csv` (per epoch), TensorBoard (`.\.venv\Scripts\tensorboard.exe --logdir results\logs`).
 
+## Demo page
+
+Upload a tomato, potato or corn leaf photo and see both models' answers and heatmaps side by side.
+Double-click `run_demo.bat`, or run:
+
+```powershell
+.\.venv\Scripts\python.exe demo\app.py --open
+```
+
+It opens http://127.0.0.1:7860, runs only on this computer and works offline. It needs the trained
+PlantVillage checkpoints (`pv_baseline_ft` and `pv_vca_ft`, row 6 above), which are not in git.
+
 ## Layout
 
 | Folder | Contents |
@@ -99,6 +111,7 @@ Results per run: `results/logs/<name>/summary.json` (test accuracy, macro F1, ti
 | `src/models/` | `vca_deit_official.py` (authors' code, unmodified), `vca.py` (our builders + weight transfer) |
 | `src/data/` | Data loading |
 | `scripts/` | Sanity check, training, evaluation, benchmarks |
+| `demo/` | Leaf disease demo page (Gradio) and example images |
 | `configs/` | One config file per experiment |
 | `results/` | Logs, checkpoints (not in git), figures |
 | `report/` | Report and slides |
