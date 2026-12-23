@@ -124,3 +124,27 @@ Paper: *Linear Differential Vision Transformer: Learning Visual Contrasts via
 Pairwise Differentials*, NeurIPS 2025, arXiv:2511.00833.
 
 PlantVillage images: https://github.com/spMohanty/PlantVillage-Dataset (Hughes and Salathé, arXiv:1511.08060).
+
+
+
+---
+
+## AI Assistance & Acknowledgment
+
+This semester project was developed with the assistance of **Claude AI (Anthropic)**.
+
+Claude AI was used as an AI-assisted development tool for:
+
+- Code generation and implementation support.
+- Debugging and troubleshooting.
+- Understanding and improving project components.
+- Reviewing and refining code.
+
+The project was reviewed, tested, and prepared as part of the semester coursework.
+
+**AI Tool:** Claude AI (Anthropic)
+
+**Original Repository:** [VCA-Project](https://github.com/m-mohsin-raza/VCA-Project)
+
+**Student Repository:** [VCA-Semester-Project](https://github.com/Saadii010/VCA-Semester-Project)
+
