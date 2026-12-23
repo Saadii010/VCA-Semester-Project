@@ -259,8 +259,12 @@ def tables(summ):
     rows = []
     for run in order:
         s = summ[run]
-        setting = dict(SETTINGS).get(label[run][0], "").replace("\n", ", ") if run in label else \
-            f"CIFAR-100, fine-tuned (ablation, n={s['model'].get('vct_num')})"
+        if run in label:
+            setting = dict(SETTINGS).get(label[run][0], "").replace("\n", ", ")
+        elif run.endswith("_s2"):
+            setting = f"CIFAR-100, from scratch (seed {s.get('seed', 43)})"
+        else:
+            setting = f"CIFAR-100, fine-tuned (ablation, n={s['model'].get('vct_num')})"
         model = MODEL[s["model"]["type"]][0]
         rows.append([s["name"], model, setting] + [s[k] for _, k in cols[3:]])
     with open(ROOT / "results/results_table.csv", "w", newline="") as f:

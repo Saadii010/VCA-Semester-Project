@@ -1,0 +1,20 @@
+{
+  "name": "baseline_scratch_s2",
+  "model": {
+    "type": "baseline",
+    "pretrained": false,
+    "drop_path": 0.1
+  },
+  "params_M": 5.544,
+  "best_epoch": 48,
+  "best_val_top1": 51.76,
+  "test_top1": 53.88,
+  "test_top5": 82.52,
+  "test_macro_precision": 53.93,
+  "test_macro_recall": 53.88,
+  "test_macro_f1": 53.03,
+  "mean_epoch_min": 1.69,
+  "peak_train_mem_gb": 2.41,
+  "epochs": 50,
+  "smoke": false
+}

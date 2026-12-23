@@ -1,6 +1,6 @@
 """Grad-CAM and VCA contrast-token visualizations for two trained runs.
 
-Picks CIFAR-100 test images from each run's saved predictions, in three groups:
+Picks CIFAR-100 or PlantVillage test images (whichever dataset the runs were trained on) from each run's saved predictions, in three groups:
   - both models correct
   - only the first run (e.g. baseline) correct
   - only the second run (e.g. VCA) correct
@@ -10,10 +10,12 @@ attention maps of its positive and negative contrast tokens (last layer, Stage I
 Usage (from the project root, after both runs have finished):
     .venv\\Scripts\\python.exe scripts\\gradcam.py --runs baseline_ft vca_ft
     .venv\\Scripts\\python.exe scripts\\gradcam.py --runs baseline_scratch vca_scratch --device cpu
+    .venv\\Scripts\\python.exe scripts\\gradcam.py --runs pv_baseline_ft pv_vca_ft
 
 Output: results/figures/gradcam_<run1>_vs_<run2>.png
 """
 import argparse
+import textwrap
 import sys
 from pathlib import Path
 
@@ -31,6 +33,7 @@ from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget  # noqa:
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.data.cifar import to_model_input  # noqa: E402
+from src.data.plantvillage import load_plantvillage  # noqa: E402
 from src.models.vca import build_baseline, build_vca  # noqa: E402
 
 GRID = 14  # 224 / 16 patches per side
@@ -40,13 +43,24 @@ def load_run(name, device):
     ck = torch.load(ROOT / "results/checkpoints" / name / "best.pt", map_location="cpu", weights_only=False)
     cfg = ck["config"]
     m = cfg["model"]
+    num_classes = ck["model"]["head.weight"].shape[0]
     if m["type"] == "baseline":
-        model = build_baseline(100, pretrained=False, img_size=cfg["data"]["img_size"])
+        model = build_baseline(num_classes, pretrained=False, img_size=cfg["data"]["img_size"])
     else:
-        model = build_vca(100, vct_num=m.get("vct_num", 49), img_size=cfg["data"]["img_size"])
+        model = build_vca(num_classes, vct_num=m.get("vct_num", 49), img_size=cfg["data"]["img_size"])
     model.load_state_dict(ck["model"])
     preds = np.load(ROOT / "results/logs" / name / "test_predictions.npz")
-    return model.to(device).eval(), m["type"], preds["y_pred"], preds["y_true"]
+    dataset = cfg["data"].get("dataset", "cifar100")
+    return model.to(device).eval(), m["type"], preds["y_pred"], preds["y_true"], dataset
+
+
+def load_test_images(dataset):
+    """uint8 [N,3,H,W] test images and class names, in the order of test_predictions.npz."""
+    if dataset == "plantvillage":
+        splits, classes = load_plantvillage(ROOT / "data/plantvillage_224.pt")
+        return splits["test"][0], list(classes), "PlantVillage"
+    test = torchvision.datasets.CIFAR100(ROOT / "data", train=False, download=False)
+    return torch.from_numpy(np.asarray(test.data)).permute(0, 3, 1, 2), test.classes, "CIFAR-100"
 
 
 def reshape_tokens(t):
@@ -105,11 +119,11 @@ def main():
     args = ap.parse_args()
     device = torch.device(args.device)
 
-    test = torchvision.datasets.CIFAR100(ROOT / "data", train=False, download=False)
-    classes = test.classes
-    images = torch.from_numpy(np.asarray(test.data)).permute(0, 3, 1, 2)  # uint8 N,3,32,32
-
-    (ma, ta, pa, y_true), (mb, tb, pb, _) = [load_run(r, device) for r in args.runs]
+    (ma, ta, pa, y_true, ds_a), (mb, tb, pb, _, ds_b) = [load_run(r, device) for r in args.runs]
+    if ds_a != ds_b:
+        raise SystemExit(f"runs use different datasets: {ds_a} vs {ds_b}")
+    images, classes, ds_name = load_test_images(ds_a)
+    assert len(images) == len(y_true), "test images do not match the saved predictions"
     names = tuple("VCA" if "vca" in r else "DeiT-Tiny" for r in args.runs)
     picked = pick_images(y_true, pa, pb, args.per_group, args.seed, names)
     vca_model = mb if tb == "vca" else (ma if ta == "vca" else None)
@@ -139,13 +153,14 @@ def main():
             ax.set_yticks([])
             if r == 0:
                 ax.set_title(cols[c], fontsize=9)
-        axes[r, 0].set_ylabel(f"{group}\ntrue: {classes[y_true[i]]}", fontsize=8)
-        axes[r, 1].set_xlabel(f"pred: {classes[pa[i]]}", fontsize=8,
+        wrap = lambda t, w=30: "\n".join(textwrap.wrap(t, w))  # noqa: E731 (long PlantVillage names)
+        axes[r, 0].set_ylabel(f"{group}\n" + wrap(f"true: {classes[y_true[i]]}", 34), fontsize=8)
+        axes[r, 1].set_xlabel(wrap(f"pred: {classes[pa[i]]}"), fontsize=8,
                               color="green" if pa[i] == y_true[i] else "red")
-        axes[r, 2].set_xlabel(f"pred: {classes[pb[i]]}", fontsize=8,
+        axes[r, 2].set_xlabel(wrap(f"pred: {classes[pb[i]]}"), fontsize=8,
                               color="green" if pb[i] == y_true[i] else "red")
 
-    fig.suptitle(f"CIFAR-100 test images: {args.runs[0]} vs {args.runs[1]} (DeiT-Tiny vs VCA)", fontsize=12)
+    fig.suptitle(f"{ds_name} test images: {args.runs[0]} vs {args.runs[1]} (DeiT-Tiny vs VCA)", fontsize=12)
     fig.tight_layout(rect=(0, 0, 1, 0.985))
     out = ROOT / "results/figures" / f"gradcam_{args.runs[0]}_vs_{args.runs[1]}.png"
     fig.savefig(out, dpi=150)
