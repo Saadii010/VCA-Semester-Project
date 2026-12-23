@@ -129,8 +129,8 @@ def fig_test_accuracy(summ):
     fig, ax = plt.subplots(figsize=(1.9 * len(groups) + 2.4, 4.2))
     grouped_bars(ax, groups, "test_top1", "{:.1f}%", "Test top-1 accuracy (%)")
     ax.set_ylim(0, 105)
-    ax.set_title("Test accuracy: standard attention vs Visual-Contrast Attention")
-    ax.legend(loc="upper right", ncols=2)
+    ax.set_title("Test accuracy: standard attention vs Visual-Contrast Attention", pad=30)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncols=2)
     fig.tight_layout()
     return save(fig, "test_accuracy.png")
 

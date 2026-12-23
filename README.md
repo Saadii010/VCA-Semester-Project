@@ -4,7 +4,56 @@ Deep Learning semester project. Muhammad Mohsin Raza (243262), Saad (2600555).
 Supervisor: Dr. Tahir Akram.
 
 We compare standard DeiT-Tiny with VCA-DeiT-Tiny (Visual-Contrast Attention,
-NeurIPS 2025) on CIFAR-100: accuracy, speed, memory and Grad-CAM visualizations.
+NeurIPS 2025) on CIFAR-100 and a 17-class PlantVillage subset: accuracy, speed,
+memory and Grad-CAM visualizations.
+
+## Results
+
+Test top-1 accuracy:
+
+| Setting | DeiT-Tiny | VCA-DeiT-Tiny | Difference |
+|---|---|---|---|
+| CIFAR-100, from scratch (mean of 2 seeds) | 53.4% | **62.8%** | +9.4 |
+| CIFAR-100, fine-tuned from ImageNet weights | **85.41%** | 79.34% | -6.1 |
+| PlantVillage, fine-tuned from ImageNet weights | **99.51%** | 98.82% | -0.7 |
+
+- **From scratch, VCA wins clearly.** The lead is +10.4 points with seed 42 and +8.4 with seed 43.
+- **Fine-tuned, VCA loses.** The likely reason is that the ImageNet weights were trained for
+  standard attention, and VCA's extra parameters start from random values.
+- **Ablation:** 49 contrast tokens (the paper's default) gives 79.34%, against 76.42% with 25 and 77.20% with 16.
+
+![Test accuracy in each setting](results/figures/test_accuracy.png)
+
+![Validation accuracy and training loss per epoch](results/figures/curves.png)
+
+Both figures show the seed-42 runs.
+
+### Speed and memory (inference, RTX 4060 Laptop)
+
+| Image size | Model | GFLOPs | Images/s | Peak memory (GB) |
+|---|---|---|---|---|
+| 224 px | DeiT-Tiny, standard attention | 1.26 | 1,239 | 0.12 |
+| 224 px | DeiT-Tiny, PyTorch fused attention | 1.26 | **1,619** | 0.09 |
+| 224 px | VCA-DeiT-Tiny | 1.24 | 844 | 0.12 |
+| 768 px | DeiT-Tiny, standard attention | 37.11 | 42 | 5.27 |
+| 768 px | DeiT-Tiny, PyTorch fused attention | 37.11 | **195** | 0.77 |
+| 768 px | VCA-DeiT-Tiny | **14.51** | 122 | 0.97 |
+
+VCA overtakes standard attention from 384 px upwards, but PyTorch's optimized (fused)
+attention kernel is the fastest at every size tested.
+
+![Speed, memory and FLOPs by image size](results/figures/benchmark_resolution.png)
+
+### Where the models look
+
+![Grad-CAM on PlantVillage leaves](results/figures/gradcam_pv_baseline_ft_vs_pv_vca_ft.png)
+
+### Limitations
+
+- Only the from-scratch comparison was repeated with a second seed; every other result is a single run.
+- Models were trained for 10 to 50 epochs on one laptop GPU, so the numbers are not comparable with the paper's ImageNet results.
+
+All runs: [results/results_table.md](results/results_table.md). All figures: [results/figures/](results/figures/).
 
 ## Setup (Windows, NVIDIA GPU)
 
@@ -13,6 +62,14 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts\sanity_check.py
+```
+
+CIFAR-100 downloads automatically on the first run. For PlantVillage, fetch only the three crops we use:
+
+```powershell
+git clone --depth 1 --filter=blob:none --no-checkout https://github.com/spMohanty/PlantVillage-Dataset.git data/plantvillage_repo
+git -C data/plantvillage_repo sparse-checkout set --no-cone "raw/color/Tomato___*/" "raw/color/Potato___*/" "raw/color/Corn_(maize)___*/"
+git -C data/plantvillage_repo checkout
 ```
 
 ## Run experiments
@@ -25,10 +82,11 @@ Each run resumes automatically from its last checkpoint if interrupted. Add `--s
 | 2 | `.\.venv\Scripts\python.exe scripts\train.py --config configs\vca_ft.yaml` | VCA, fine-tuned (main result) | ~40 min |
 | 3 | `.\.venv\Scripts\python.exe scripts\train.py --config configs\baseline_scratch.yaml` | Baseline from scratch | ~45 min |
 | 4 | `.\.venv\Scripts\python.exe scripts\train.py --config configs\vca_scratch.yaml` | VCA from scratch | ~1 h 45 min |
+| 4b | `...train.py --config configs\baseline_scratch_s2.yaml` / `vca_scratch_s2.yaml` | From scratch, second seed | same as 3 and 4 |
 | 5 | `...train.py --config configs\vca_ft_t25.yaml` / `vca_ft_t16.yaml` | Ablation: contrast tokens | ~40 min each |
 | 6 | `.\.venv\Scripts\python.exe scripts\prepare_plantvillage.py` (once), then `...train.py --config configs\pv_baseline_ft.yaml` and `pv_vca_ft.yaml` | PlantVillage extension (17 classes) | ~5 min + ~25 min |
 | 7 | `.\.venv\Scripts\python.exe scripts\benchmark.py` (GPU must be idle) | Speed / memory / FLOPs vs resolution | ~10 min |
-| 8 | `.\.venv\Scripts\python.exe scripts\gradcam.py --runs baseline_ft vca_ft` | Grad-CAM figure | ~1 min |
+| 8 | `.\.venv\Scripts\python.exe scripts\gradcam.py --runs baseline_ft vca_ft` | Grad-CAM figure (also works for the `scratch` and `pv_` pairs) | ~1 min |
 | 9 | `.\.venv\Scripts\python.exe scripts\make_figures.py` (CPU, safe during training) | Result graphs + `results/results_table.md` | ~10 s |
 
 Results per run: `results/logs/<name>/summary.json` (test accuracy, macro F1, time, memory),
@@ -51,3 +109,5 @@ Results per run: `results/logs/<name>/summary.json` (test accuracy, macro F1, ti
 https://github.com/LeapLabTHU/LinearDiff (commit 3fb5ee1), kept unmodified.
 Paper: *Linear Differential Vision Transformer: Learning Visual Contrasts via
 Pairwise Differentials*, NeurIPS 2025, arXiv:2511.00833.
+
+PlantVillage images: https://github.com/spMohanty/PlantVillage-Dataset (Hughes and Salathé, arXiv:1511.08060).

@@ -140,7 +140,7 @@ def plot(rows, out_path):
         ax.set_xlabel("Input resolution (px)")
         ax.set_xticks(sorted({r["img_size"] for r in rows}))
         ax.grid(alpha=0.3)
-    axes[0].legend(fontsize=8, frameon=False)
+    axes[0].legend(handlelength=4.5, markerscale=0.7, fontsize=8, frameon=False)
     fig.text(0.5, 0.01, f"Batch {BATCH_NOTE}, bf16, RTX 4060 Laptop GPU (8 GB). A missing point = the run "
              "does not fit in 8 GB of GPU memory.", ha="center", fontsize=9, color="#666666")
     fig.tight_layout(rect=(0, 0.05, 1, 1))
